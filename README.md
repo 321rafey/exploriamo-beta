@@ -66,6 +66,8 @@ Shawn’s **Booking inbox** shows new web and manual requests. Opening a request
 
 ## Protected beta behind HTTPS
 
+To rehearse the same preview and staff sign-ins on this Mac, run `python3 beta.py --local --origin http://127.0.0.1:18766 --port 18766 --data .local/rehearsal`, then open `http://127.0.0.1:18766/`. This mode listens on loopback only. Use separate data for the rehearsal and the hosted beta.
+
 For a private review, use `python3 beta.py --origin https://YOUR-PREVIEW-HOST --port 18766 --data /absolute/path/to/empty-beta-data`. Point the approved HTTPS reverse proxy at `127.0.0.1:18766` and preserve the public Host header. Beta mode challenges requests before serving pages or API responses, binds staff cookies to secure requests, and uses an isolated seed with generated passwords. The data directory holds `preview-access.txt` and `demo-accounts.txt`. Share the appropriate credentials privately.
 
 Keep the beta directory while a review is in progress. For a fresh rehearsal, give the next instance a new empty directory. To withdraw access, stop the preview process and remove the proxy route. Keep fictional contact details and simulated payments for the partner review.

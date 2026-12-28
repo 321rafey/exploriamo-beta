@@ -15,9 +15,12 @@ def launch():
     parser.add_argument('--origin', required=True, help='Exact public HTTPS origin')
     parser.add_argument('--port', required=True, type=int, help='Loopback port for the proxy')
     parser.add_argument('--data', required=True, type=Path, help='Dedicated beta directory')
+    parser.add_argument('--local', action='store_true', help='Rehearse directly on this computer over HTTP')
     args = parser.parse_args()
     public = urlsplit(args.origin)
-    if (public.scheme != 'https' or not public.hostname or public.username or public.password
+    if args.local and args.origin != f'http://127.0.0.1:{args.port}':
+        parser.error('Local rehearsal must use http://127.0.0.1 with the selected port.')
+    if not args.local and (public.scheme != 'https' or not public.hostname or public.username or public.password
             or public.path or public.query or public.fragment):
         parser.error('Use an HTTPS origin without a trailing slash or path.')
     data = args.data.resolve()
@@ -66,7 +69,9 @@ def launch():
             super().end_headers()
 
         def reply(self, status, data, mime='application/json', cookie=None):
-            super().reply(status, data, mime, cookie + '; Secure' if cookie else None)
+            if cookie and not args.local:
+                cookie += '; Secure'
+            super().reply(status, data, mime, cookie)
 
     server.DATA = data
     server.init(strong_accounts=True)
