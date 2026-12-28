@@ -19,7 +19,7 @@ def launch():
     parser.add_argument('--data', required=True, type=Path, help='Dedicated beta directory')
     parser.add_argument('--local', action='store_true', help='Rehearse directly on this computer over HTTP')
     parser.add_argument('--shared-local-password', action='store_true', help='Prompt for one password for all accounts in a new local rehearsal')
-    parser.add_argument('--invite', action='store_true', help='Require a random invite link before the shared beta password')
+    parser.add_argument('--invite', action='store_true', help='Use a random invite link for guest access and a shared staff password')
     args = parser.parse_args()
     if args.shared_local_password and not args.local:
         parser.error('A shared password is only enabled for a local rehearsal.')
@@ -89,6 +89,7 @@ def launch():
                 if not cookie or not hmac.compare_digest(cookie.value.encode(), invite_session.encode()):
                     self.reply(404, {'error': 404})
                     return False
+                return True
             actual = self.headers.get('Authorization', '').encode()
             if hmac.compare_digest(actual, expected):
                 return True
