@@ -31,7 +31,7 @@ def connect():
     db.execute('pragma foreign_keys=on')
     return db
 def derive(password,salt): return hashlib.scrypt(password.encode(),salt=salt,n=16384,r=8,p=1).hex()
-def init(*, strong_accounts=False):
+def init(*, strong_accounts=False, demo_password=None):
     DATA.mkdir(mode=0o700,parents=True,exist_ok=True)
     with closing(connect()) as db,db:
         db.executescript((ROOT/'schema.sql').read_text())
@@ -51,7 +51,10 @@ def init(*, strong_accounts=False):
         credentials=[]
         for role in ['manager','editor','guide']:
             name={'manager':'shawn','guide':'rafey'}.get(role,role)
-            pw='123' if not strong_accounts and role in ('manager','guide') else secrets.token_urlsafe(12); salt=secrets.token_bytes(16)
+            pw=demo_password
+            if pw is None:
+                pw='123' if not strong_accounts and role in ('manager','guide') else secrets.token_urlsafe(12)
+            salt=secrets.token_bytes(16)
             db.execute('insert into users values(?,?,?,?,?,?,?)',(role,'siena',role,name,salt,derive(pw,salt),''))
             credentials.append(name+' '+pw)
         (DATA/'demo-accounts.txt').write_text('\n'.join(credentials)+'\n')
