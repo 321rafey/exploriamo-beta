@@ -1,0 +1,92 @@
+{
+  "campo": {
+    "title": "Piazza del Campo",
+    "file": "Siena5.jpg",
+    "artist": "Ricardo André Frantz (User:Tetraktys)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Siena5.jpg",
+    "places": [
+      "Piazza del Campo"
+    ]
+  },
+  "gaia": {
+    "title": "2016 Fonte Gaia (Siena) 02.jpg",
+    "file": "2016 Fonte Gaia (Siena) 02.jpg",
+    "artist": "Jordiferrer",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2016_Fonte_Gaia_(Siena)_02.jpg",
+    "places": [
+      "Fonte Gaia"
+    ]
+  },
+  "baptistry": {
+    "title": "Battistero di San Giovanni (Siena)",
+    "file": "Battistero_siena_00.jpg",
+    "artist": "gaspa",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Battistero_siena_00.jpg",
+    "places": [
+      "Battistero di San Giovanni",
+      "Piazza San Giovanni"
+    ]
+  },
+  "facciatone": {
+    "title": "Facciatone Siena.jpg",
+    "file": "Facciatone Siena.jpg",
+    "artist": "Photo2023",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Facciatone_Siena.jpg",
+    "places": [
+      "Facciatone — Piazza Jacopo della Quercia"
+    ]
+  },
+  "duomo": {
+    "title": "Siena Cathedral",
+    "file": "Duomo_di_Siena-9635.jpg",
+    "artist": "Raimond Spekking",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Duomo_di_Siena-9635.jpg",
+    "places": [
+      "Duomo di Siena",
+      "Piazza del Duomo"
+    ]
+  },
+  "scala": {
+    "title": "Facade Santa Maria della Scala.jpg",
+    "file": "Facade Santa Maria della Scala.jpg",
+    "artist": "Jastrow",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Facade_Santa_Maria_della_Scala.jpg",
+    "places": [
+      "Santa Maria della Scala"
+    ]
+  },
+  "via": {
+    "title": "Siena, via di Città2.jpg",
+    "file": "Siena, via di Città2.jpg",
+    "artist": "Alienautic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Siena,_via_di_Citt%C3%A02.jpg",
+    "places": [
+      "Via di Città"
+    ]
+  },
+  "domenico": {
+    "title": "Veduta del duomo di siena dall'abside di san domenico.jpg",
+    "file": "Veduta del duomo di siena dall'abside di san domenico.jpg",
+    "artist": "Sailko",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Veduta_del_duomo_di_siena_dall%27abside_di_san_domenico.jpg",
+    "places": [
+      "Basilica di San Domenico — panorama"
+    ]
+  }
+}

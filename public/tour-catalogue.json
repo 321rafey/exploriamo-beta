@@ -1,0 +1,5 @@
+{
+  "history": {"minutes": 105, "cover": "campo", "stops": ["campo", "gaia", "baptistry", "facciatone", "duomo", "scala", "domenico"]},
+  "art": {"minutes": 75, "cover": "duomo", "stops": ["baptistry", "facciatone", "duomo", "scala"]},
+  "views": {"minutes": 60, "cover": "domenico", "stops": ["campo", "via", "domenico"]}
+}
