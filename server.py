@@ -247,7 +247,8 @@ class Handler(BaseHTTPRequestHandler):
                 if post:
                     db.execute('begin' if self.path=='/api/concierge' else 'begin immediate')
                 result,cookie=self.api(db,b,post)
-            self.reply(200,result,cookie=cookie)
+            status=HTTPStatus.CREATED if post and self.path=='/api/bookings' else HTTPStatus.OK
+            self.reply(status,result,cookie=cookie)
         except Problem as e:self.reply(e.status,{'error':e.status})
         except (ValueError,TypeError,KeyError,AttributeError,sqlite3.IntegrityError):self.reply(400,{'error':400})
     def api(self,d,b,post):
@@ -272,8 +273,9 @@ class Handler(BaseHTTPRequestHandler):
             d.execute("update calendar_entries set status='expired' where status in ('accepted','pending') and expires<=?",(int(datetime.now().timestamp()),))
         if post and path in ('/api/checkout','/api/demo-payment'):
             return checkout(d,b,path=='/api/demo-payment'),None
-        if post and path in ('/api/availability','/api/request'):
-            if path=='/api/request':return create_request(d,b),None
+        if post and path=='/api/bookings':
+            return create_request(d,b),None
+        if post and path=='/api/availability':
             return {k:sorted(v) for k,v in av.scan(d,b).items()},None
         if post and path=='/api/login':
             u=one('select * from users where name=?',b['name']); require(u and hmac.compare_digest(derive(b['password'],u['salt']),u['hash']),401)
@@ -284,13 +286,13 @@ class Handler(BaseHTTPRequestHandler):
         u=one("select u.* from users u join tokens t on t.user=u.id where t.token=? and t.expires>datetime('now')",token);require(u,401)
         org,user,role=u['org'],u['id'],u['role']
         aq='from assignments a join versions v on v.id=a.version join tours t on t.id=v.tour where t.org=? and (? != \'guide\' or a.guide=?)'
-        if path in ('/api/notifications','/api/notification-read'):
+        if post and path=='/api/notification-read':
             require(org=='siena' and role=='manager',403)
-            if post and path=='/api/notification-read':
-                require(d.execute("""update booking_notifications set read_at=coalesce(read_at,?)
-                    where booking=? and event='request_received'""",(now(),b['id'])).rowcount,404)
-                return {},None
-            require(not post and path=='/api/notifications',404)
+            require(d.execute("""update booking_notifications set read_at=coalesce(read_at,?)
+                where booking=? and event='request_received'""",(now(),b['id'])).rowcount,404)
+            return {},None
+        if not post and path=='/api/bookings':
+            require(org=='siena' and role=='manager',403)
             return rows("""select n.booking as reference,n.created,n.read_at,e.theme,e.party,e.start,
                 case when e.status in ('pending','accepted') and e.expires<=? then 'expired'
                     else e.status end as status

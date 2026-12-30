@@ -1,6 +1,7 @@
 /* Run from app/. Uses an isolated temporary database and disposable browser profile. */
 const {chromium}=require('playwright');
 const {spawn}=require('node:child_process');
+const {randomUUID}=require('node:crypto');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tour-check-'));
 const port=18765,base='http://localhost:'+port;
@@ -58,6 +59,7 @@ async function run(){
  await editor.locator('#login [name=name]').fill('editor');await editor.locator('#login [name=password]').fill(accounts.editor);
  await editor.locator('#login button').click();await editor.getByRole('heading',{name:'Playbooks'}).waitFor();
  assert.equal(await editor.locator('[data-action=nav][data-id=calendar]').count(),0);
+ assert.equal((await editor.request.get(base+'/api/bookings')).status(),403);
  await editor.close();
  await use('nav','calendar');
  await p.selectOption('[data-filter=guide]','3');
@@ -70,7 +72,18 @@ async function run(){
  await use('logout');
  await p.selectOption('[data-filter=guide]','3');
  await p.locator('#month-grid [data-day="'+day+'"][disabled]').waitFor();
- await p.locator('#month-grid button.free').first().click();await p.locator('[data-contact=guest]').fill('Demo Guest');await p.locator('[data-contact=email]').fill('demo@example.test');await use('requestSlot');
+ await p.locator('#month-grid button.free').first().click();await p.locator('[data-contact=guest]').fill('Demo Guest');await p.locator('[data-contact=email]').fill('demo@example.test');
+ const [submitted]=await Promise.all([
+  p.waitForResponse(response=>response.url()===base+'/api/bookings'&&response.request().method()==='POST'),
+  use('requestSlot')
+ ]);
+ assert.equal(submitted.status(),201);
+ const booking=await submitted.json(),requestBody=submitted.request().postDataJSON();
+ const replay=await p.request.post(base+'/api/bookings',{data:requestBody});
+ assert.equal(replay.status(),201);assert.deepEqual(await replay.json(),booking);
+ const conflict=await p.request.post(base+'/api/bookings',{data:{...requestBody,requestKey:randomUUID()}});
+ assert.equal(conflict.status(),409);
+ assert.equal((await p.request.get(base+'/api/bookings')).status(),401);
  assert((await p.locator('#receipt').innerText()).includes('Pending guide acceptance'));
  const trackUrl=await p.locator('#receipt a').getAttribute('href');
  const pendingGuest=await browser.newPage();await pendingGuest.goto(base+'/'+trackUrl);
@@ -78,6 +91,10 @@ async function run(){
  assert.equal(await pendingGuest.locator('.notice-preview').count(),0);
  await pendingGuest.close();
  await login('shawn');await use('nav','bookingInbox');
+ const inbox=await p.request.get(base+'/api/bookings');
+ assert.equal(inbox.status(),200);
+ assert.equal((await inbox.json()).filter(row=>row.reference===booking.reference).length,1);
+ await p.locator('#booking-notifications').getByText(booking.reference,{exact:false}).waitFor();
  await p.getByRole('heading',{name:'Booking request received'}).first().waitFor();
  await p.getByRole('button',{name:'Booking inbox (1)',exact:true}).waitFor();
  await use('viewRequestNotice');await use('accept');await p.getByText(/Guide accepted/).waitFor();
@@ -108,7 +125,7 @@ async function run(){
  await use('nav','assignments');await p.locator('article').filter({hasText:'Siena on foot'}).locator('button').click();await use('event','start');await p.selectOption('#delivery','it');await p.selectOption('#ui','de');assert.equal(await p.locator('#delivery').inputValue(),'it');await p.selectOption('#ui','en');
  const forbidden=await p.evaluate(async()=>{let r=await fetch('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'walk',revision:1})});return r.status});assert.equal(forbidden,403);
  await use('logout');await login('shawn');await use('nav','reports');await screens();await p.getByText('Closed for rehearsal',{exact:false}).waitFor();await p.getByText('Rehearsal complete',{exact:false}).waitFor();assert.deepEqual(errors,[]);
- console.log('PASS: manager create/publish/assign, guide permission, offline refresh, sync, report, locale switching and 390px overflow checks');
+ console.log('PASS: REST guest booking and manager inbox, duplicate handling, simulated payment, manager publish/assign, guide permissions, offline sync, locale switching and 390px layout');
  } finally {await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.kill());

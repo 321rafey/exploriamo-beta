@@ -230,7 +230,7 @@ async function submitRequest(manual){
  const saved=JSON.parse(sessionStorage.getItem('tour-request-attempt')||'null');
  const requestKey=saved?.signature===signature?saved.key:crypto.randomUUID();
  sessionStorage.setItem('tour-request-attempt',JSON.stringify({signature,key:requestKey}));
- const result=await api(manual?'manual':'request',{...payload,requestKey});
+ const result=await api(manual?'manual':'bookings',{...payload,requestKey});
  sessionStorage.removeItem('tour-request-attempt');
  receipt=result;$('#receipt').innerHTML=requestReceipt();
  contactDraft={guest:'',email:'',phone:'',source:'phone'};
@@ -312,7 +312,7 @@ async function loadBookingInbox(){
  if(state?.role!=='manager')return;
  const panel=$('#booking-notifications'),staff=state;
  try{
-  const alerts=await api('notifications');
+  const alerts=await api('bookings');
   if(staff!==state)return;
   const nav=$('[data-action="nav"][data-id="bookingInbox"]');
   const unread=alerts.filter(item=>!item.read_at).length;

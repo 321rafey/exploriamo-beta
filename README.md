@@ -44,6 +44,19 @@ Use fictional guest details in the demo. Public and manual intake require a name
 
 Same-key retries replay the original reference. An active reservation with the same normalized email and start time prevents another request even if a different key is submitted. The demo sends no messages and takes no payment.
 
+## Booking REST pilot
+
+The Python app uses one booking collection at `/api/bookings`. It replaces the former guest request and inbox read routes for this flow.
+
+| Request | Access | Contract |
+| --- | --- | --- |
+| `POST /api/bookings` | Guest | Send JSON with `month` (`YYYY-MM`), `day` (`YYYY-MM-DD`), `time` (`HH:MM` in Europe/Rome), `theme`, `party`, `guide` (empty for any), `guest`, `email`, and `requestKey`. Add `phone` if supplied and `places` for a custom tour. The server returns `201` with `reference` and the private `checkout` token. Reuse the same key and payload for a retry. The server replays the original response. Invalid fields return `400`; an already-requested or unavailable slot returns `409`. |
+| `GET /api/bookings` | Signed-in manager | Returns `200` and the inbox bookings with reference, dates, party size, theme, status, and read time. An unsigned request returns `401`; an authenticated non-manager receives `403`. |
+
+The frontend owns the form, loading and retry states, the receipt, and the inbox display. The backend owns availability, duplicate handling, booking storage, and manager permissions. Both screens use the same booking reference. Availability, booking acceptance and checkout still use their existing endpoints for this first migration.
+
+To integrate a separate deployment, first identify its backend and authentication. Agree on the payloads and statuses above. Then connect the form and manager inbox to one backend and test a fictional request from both sides in a shared preview. The Python server's login cookie and origin validation assume the API is served on the same origin as its frontend.
+
 ## Demo quotes and payments
 
 In Calendar, open a request’s **Demo quote**, change the guest count or select extras, preview the revised total and apply it. The initial EUR rates are €250 for history, €200 for art, €150 for views, or €220 for custom, plus €25 per guest. Lunch adds €30 and a booklet €10 per guest. Each booking snapshots its rates.
